@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.urls import path,include
 from tickets import views
 from rest_framework.routers import DefaultRouter
+from rest_framework.authtoken.views import obtain_auth_token
 
 router = DefaultRouter()
 router.register('guests', views.viewsets_guest)
@@ -28,4 +29,6 @@ urlpatterns = [
     path('rest/find_move', views.find_move),
     path('rest/create_reservation', views.create_reservation),
 
+    path('api-token-auth', obtain_auth_token),
+    path('post/generics/<int:pk>', views.Post_pk.as_view()),
 ]

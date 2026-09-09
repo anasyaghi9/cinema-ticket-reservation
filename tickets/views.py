@@ -1,13 +1,18 @@
 from django.shortcuts import render
 from django.http.response import JsonResponse
-from .models import Guest, Move ,Reservation
+from .models import Guest, Move ,Reservation, Post
 from rest_framework.decorators import api_view
-from .serializers import GuestSerializer, MoveSerializer, ReservationSerializer
+from .serializers import GuestSerializer, MoveSerializer, ReservationSerializer, PostSerializer
 from rest_framework import status, filters
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from django.http import Http404
 from rest_framework import generics, mixins, viewsets
+
+
+from rest_framework.authentication import BasicAuthentication, TokenAuthentication
+from rest_framework.permissions import IsAuthenticated
+from .permissions import IsAuthorOrReadOnly
 
 # Without Rest No Module
 def no_rest_no_model(request):
@@ -162,10 +167,11 @@ class mixins_pk(mixins.RetrieveModelMixin, mixins.UpdateModelMixin, mixins.Destr
 class generac_list(generics.ListCreateAPIView):
     queryset = Guest.objects.all()
     serializer_class = GuestSerializer
+    # authantecation_class = [TokenAuthentication]
+    permission_classes = [IsAuthenticated]
 
 
 class generac_pk(generics.RetrieveUpdateDestroyAPIView):
-
     queryset = Guest.objects.all()
     serializer_class = GuestSerializer
 
@@ -212,3 +218,8 @@ def create_reservation(request):
     reservation.save()
 
     return Response(status=status.HTTP_201_CREATED)
+
+class Post_pk(generics.RetrieveUpdateDestroyAPIView):
+    permission_classes = [IsAuthorOrReadOnly]
+    queryset = Post.objects.all()
+    serializer_class = PostSerializer
